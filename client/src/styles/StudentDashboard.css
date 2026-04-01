@@ -674,3 +674,121 @@ body {
   .elig-grid { grid-template-columns: 1fr; }
   .profile-grid { grid-template-columns: 1fr; }
 }
+/* ── profile-extra.css ──
+   Import this in StudentDashboard.css and RecruiterDashboard.css
+   by adding:  @import './profile-extra.css';
+   at the TOP of each file.
+   OR just paste these rules at the bottom of both CSS files.
+*/
+
+/* Edit / Save / Cancel buttons */
+.btn-edit {
+  padding: 9px 20px;
+  background: var(--brand-grad, linear-gradient(135deg,#8ec5ff,#1f4fbf));
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.2s;
+}
+.btn-edit:hover { opacity: 0.88; }
+
+.btn-save {
+  padding: 9px 20px;
+  background: #f0fdf4;
+  color: #16a34a;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.2s;
+}
+.btn-save:hover { background: #dcfce7; }
+.btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-cancel {
+  padding: 9px 20px;
+  background: #f9fafb;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-cancel:hover { background: #f3f4f6; }
+
+/* Editable input inside profile fields */
+.pf-input {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  font-size: 0.88rem;
+  font-family: inherit;
+  color: var(--text-primary);
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.pf-input:focus {
+  border-color: var(--brand-1, #1f4fbf);
+  box-shadow: 0 0 0 3px rgba(31,79,191,0.08);
+}
+
+/* Error bar */
+.alert-error-bar {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+/* Status banner */
+.status-banner {
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  margin-bottom: 18px;
+  border: 1px solid transparent;
+}
+.banner-pending  { background: #fffbeb; color: #d97706; border-color: #fde68a; }
+.banner-approved { background: #f0fdf4; color: #16a34a; border-color: #bbf7d0; }
+.banner-dismissed{ background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+/* Resume link */
+.resume-link {
+  display: inline-block;
+  padding: 8px 16px;
+  background: #eff6ff;
+  color: #1f4fbf;
+  border: 1px solid #bfdbfe;
+  border-radius: 7px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.resume-link:hover { background: #dbeafe; }
+
+/* Small upload button */
+.btn-upload-sm {
+  display: inline-block;
+  padding: 8px 16px;
+  background: var(--brand-grad, linear-gradient(135deg,#8ec5ff,#1f4fbf));
+  color: #fff;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}

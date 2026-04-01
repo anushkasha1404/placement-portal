@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import API from "../services/api";
+import { useAuth } from "../context/AuthContext";
 import "../styles/RecruiterDashboard.css";
-
 // Mock student data (later comes from backend API)
 const MOCK_STUDENTS = [
   { id: 7,  name: "Anushka Sharma",   roll: "24ESKCA028", dept: "CSE-AI", cgpa: "8.5" },
@@ -18,6 +19,7 @@ function StatusBadge({ status }) {
 
 export default function RecruiterDashboard() {
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const [activeTab, setActiveTab] = useState("overview");
   const [recruiter, setRecruiter] = useState(null);
   const [jobs, setJobs] = useState([]);
@@ -47,94 +49,77 @@ export default function RecruiterDashboard() {
   // ── Load data on mount ──
   useEffect(() => {
     const saved = localStorage.getItem("current_recruiter");
-    if (!saved) { navigate("/recruiter/login"); return; }
+    if (!saved) { navigate("/recruiter-login"); return; }
     const rec = JSON.parse(saved);
     setRecruiter(rec);
-    loadJobs(rec.id);
-    loadInterviews();
-  }, [navigate]);
 
-  useEffect(() => {
-    if (recruiter) loadApplications();
-  }, [jobs, recruiter]);
+    // Backend se jobs load karo
+    API.get("/jobs/my")
+      .then(({ data }) => setJobs(data))
+      .catch(() => {});
 
-  function loadJobs(recruiterId) {
-    const all = JSON.parse(localStorage.getItem("recruiter_jobs") || "[]");
-    setJobs(all.filter((j) => j.recruiterId === recruiterId));
-  }
+    // Backend se applications load karo
+    API.get("/recruiter/applications")
+      .then(({ data }) => setApplications(data))
+      .catch(() => {});
 
-  function loadApplications() {
-    const all = JSON.parse(localStorage.getItem("student_applications") || "[]");
-    const myJobIds = jobs.map((j) => j.id);
-    // Real apps + mock demo apps if jobs exist
-    const realApps = all.filter((a) => myJobIds.includes(a.jobId));
-    const mockApps = jobs.length > 0 ? [
-      { id: 901, studentId: 7,  jobId: jobs[0]?.id, role: jobs[0]?.role, appliedOn: "01/08/2025", status: "pending" },
-      { id: 902, studentId: 9,  jobId: jobs[0]?.id, role: jobs[0]?.role, appliedOn: "02/08/2025", status: "pending" },
-      { id: 903, studentId: 10, jobId: jobs[0]?.id, role: jobs[0]?.role, appliedOn: "03/08/2025", status: "approved" },
-    ] : [];
-    // Merge, avoid duplicates
-    const merged = [...mockApps, ...realApps.filter(
-      (a) => !mockApps.find((m) => m.id === a.id)
-    )];
-    setApplications(merged);
-  }
-
-  function loadInterviews() {
+    // Interviews localStorage se
     setInterviews(JSON.parse(localStorage.getItem("interviews") || "[]"));
-  }
+  }, [navigate]);
+  
 
   function showToast(msg) {
     setToast(msg);
     setTimeout(() => setToast(""), 3000);
   }
-
-  function handleLogout() {
-    localStorage.removeItem("current_recruiter");
-    navigate("/recruiter/login");
+function handleLogout() {
+    logout();
+    navigate("/recruiter-login");
   }
 
   // ── Post Job ──
-  function handlePostJob(e) {
+  async function handlePostJob(e) {
     e.preventDefault();
-    const newJob = {
-      id: Date.now(),
-      recruiterId: recruiter.id,
-      company: recruiter.company,
-      ...jobForm,
-      postedOn: new Date().toLocaleDateString(),
-    };
-    const all = JSON.parse(localStorage.getItem("recruiter_jobs") || "[]");
-    const updated = [...all, newJob];
-    localStorage.setItem("recruiter_jobs", JSON.stringify(updated));
-    setJobs((prev) => [...prev, newJob]);
-    setJobForm({ role: "", package: "", branches: "", cgpa: "", location: "", deadline: "", type: "Full Time", openings: "", skills: "", desc: "", process: "" });
-    showToast("Job posted successfully!");
-    setActiveTab("myJobs");
+    try {
+      const { data } = await API.post("/jobs", {
+        ...jobForm,
+        company: recruiter.company,
+      });
+      setJobs((prev) => [data, ...prev]);
+      setJobForm({
+        role: "", package: "", branches: "", cgpa: "",
+        location: "", deadline: "", type: "Full Time",
+        openings: "", skills: "", desc: "", process: "",
+      });
+      showToast("Job posted successfully!");
+      setActiveTab("myJobs");
+    } catch (err) {
+      showToast(err.response?.data?.msg || "Failed to post job.");
+    }
   }
 
-  // ── Delete Job ──
-  function deleteJob(id) {
+ async function deleteJob(id) {
     if (!window.confirm("Remove this job posting?")) return;
-    const all = JSON.parse(localStorage.getItem("recruiter_jobs") || "[]");
-    const updated = all.filter((j) => j.id !== id);
-    localStorage.setItem("recruiter_jobs", JSON.stringify(updated));
-    setJobs((prev) => prev.filter((j) => j.id !== id));
-    showToast("Job removed.");
+    try {
+      await API.delete(`/jobs/${id}`);
+      setJobs((prev) => prev.filter((j) => j._id !== id));
+      showToast("Job removed.");
+    } catch {
+      showToast("Failed to remove job.");
+    }
   }
 
   // ── Update Application Status ──
-  function updateStatus(appId, status) {
-    const all = JSON.parse(localStorage.getItem("student_applications") || "[]");
-    const idx = all.findIndex((a) => a.id === appId);
-    if (idx > -1) {
-      all[idx].status = status;
-      localStorage.setItem("student_applications", JSON.stringify(all));
+async function updateStatus(appId, status) {
+    try {
+      await API.put(`/recruiter/applications/${appId}`, { status });
+      setApplications((prev) =>
+        prev.map((a) => (a._id === appId ? { ...a, status } : a))
+      );
+      showToast(`Status updated to ${ucfirst(status)}`);
+    } catch {
+      showToast("Failed to update status.");
     }
-    setApplications((prev) =>
-      prev.map((a) => (a.id === appId ? { ...a, status } : a))
-    );
-    showToast(`Status updated to ${ucfirst(status)}`);
   }
 
   // ── Schedule Interview ──
@@ -415,7 +400,7 @@ export default function RecruiterDashboard() {
               </div>
             ) : (
               jobs.map((j) => (
-                <div key={j.id} className="posted-job">
+    <div key={j._id} className="posted-job">
                   <div className="pj-info">
                     <div className="pj-company">{recruiter.company}</div>
                     <div className="pj-role">{j.role}</div>
@@ -428,8 +413,7 @@ export default function RecruiterDashboard() {
                     </div>
                     {j.desc && <div className="pj-desc">{j.desc}</div>}
                   </div>
-                  <button className="btn-delete" onClick={() => deleteJob(j.id)}>
-                    🗑 Remove
+<button className="btn-delete" onClick={() => deleteJob(j._id)}>                    🗑 Remove
                   </button>
                 </div>
               ))
@@ -458,24 +442,24 @@ export default function RecruiterDashboard() {
                     <tr><td colSpan={8} className="empty-cell">No applicants yet.</td></tr>
                   ) : (
                     applications.map((a) => {
-                      const s = MOCK_STUDENTS.find((st) => st.id === a.studentId) || { name: "Student", roll: "—", dept: "—", cgpa: "—" };
-                      return (
-                        <tr key={a.id}>
-                          <td className="td-bold">{s.name}</td>
-                          <td>{s.roll}</td>
-                          <td>{s.dept}</td>
-                          <td>{s.cgpa}</td>
-                          <td>{a.role || "—"}</td>
-                          <td>{a.appliedOn || "—"}</td>
-                          <td><StatusBadge status={a.status} /></td>
-                          <td>
-                            <button className="btn-sm-approve"
-                              onClick={() => updateStatus(a.id, "approved")}>Approve</button>
-                            <button className="btn-sm-dismiss"
-                              onClick={() => updateStatus(a.id, "dismissed")}>Dismiss</button>
-                          </td>
-                        </tr>
-                      );
+      const s = a.studentId || { name: "Student", roll: "—", dept: "—", cgpa: "—" };
+      return (
+        <tr key={a._id}>
+          <td className="td-bold">{s.fname} {s.lname}</td>
+          <td>{s.roll}</td>
+          <td>{s.dept}</td>
+          <td>{s.cgpa}</td>
+          <td>{a.jobId?.role || "—"}</td>
+          <td>{new Date(a.createdAt).toLocaleDateString()}</td>
+          <td><StatusBadge status={a.status} /></td>
+          <td>
+            <button className="btn-sm-approve"
+              onClick={() => updateStatus(a._id, "approved")}>Approve</button>
+            <button className="btn-sm-dismiss"
+              onClick={() => updateStatus(a._id, "dismissed")}>Dismiss</button>
+          </td>
+        </tr>
+      );
                     })
                   )}
                 </tbody>
