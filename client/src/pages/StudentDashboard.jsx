@@ -1,17 +1,9 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import API from "../services/api";
+import { useAuth } from "../context/AuthContext";
 import "../styles/StudentDashboard.css";
-import MyProfile from '../components/student/StudentProfile';
 
-// ── Static job data (replace with API call later) ──
-const JOBS = [
-  { id: 1, company: "TCS", role: "Software Engineer", package: "3.5 LPA", dept: "All Branches", deadline: "2025-08-08", location: "Pan India", desc: "NQT based recruitment for freshers." },
-  { id: 2, company: "Infosys", role: "Systems Engineer", package: "3.6 LPA", dept: "CSE, ECE", deadline: "2025-08-15", location: "Bengaluru", desc: "InfyTQ certified candidates preferred." },
-  { id: 3, company: "Wipro", role: "Project Engineer", package: "3.5 LPA", dept: "All Branches", deadline: "2025-09-05", location: "Multiple", desc: "Elite national program for top performers." },
-  { id: 4, company: "Cognizant", role: "Programmer Analyst", package: "4 LPA", dept: "CSE, IT", deadline: "2025-08-25", location: "Chennai", desc: "GenC Pro track for high CGPA students." },
-  { id: 5, company: "Google", role: "Software Developer", package: "12 LPA", dept: "CSE-AI", deadline: "2025-09-20", location: "Hyderabad", desc: "Campus hiring through CodeJam qualifier." },
-  { id: 6, company: "Accenture", role: "Associate Software Eng.", package: "4.5 LPA", dept: "All Branches", deadline: "2025-08-30", location: "Multiple", desc: "Tech experience pathway for freshers." },
-];
 
 const DRIVES = [
   { day: "05", mon: "AUG", title: "Resume Shortlisting Deadline", sub: "Submit updated resume to T&P cell by 5 PM" },
@@ -38,26 +30,43 @@ function StatusBadge({ status }) {
 
 export default function StudentDashboard() {
   const navigate = useNavigate();
+  const { token, logout } = useAuth();
   const [activeTab, setActiveTab] = useState("overview");
   const [student, setStudent] = useState(null);
+  const [jobs, setJobs] = useState([]);
   const [applications, setApplications] = useState([]);
+  const [appliedIds, setAppliedIds] = useState([]);
   const [toast, setToast] = useState("");
   const [resumeName, setResumeName] = useState("");
 
   // ── Load student from localStorage on mount ──
   useEffect(() => {
-    const saved = localStorage.getItem("current_student");
-    if (!saved) { navigate("/student/login"); return; }
-    const s = JSON.parse(saved);
-    setStudent(s);
-    setResumeName(s.resume || "");
-    loadApplications(s.id);
-  }, [navigate]);
+    if (!token) { navigate("/login"); return; }
 
-  function loadApplications(studentId) {
-    const all = JSON.parse(localStorage.getItem("student_applications") || "[]");
-    setApplications(all.filter((a) => a.studentId === studentId));
-  }
+    // Student profile backend se load karo
+    API.get("/student/profile")
+      .then(({ data }) => {
+        setStudent(data);
+        setResumeName(data.resume || "");
+      })
+      .catch(() => { logout(); navigate("/login"); });
+
+    // Jobs backend se load karo
+    API.get("/jobs")
+      .then(({ data }) => setJobs(data))
+      .catch(() => { });
+
+    // Applied job IDs load karo
+    API.get("/jobs/applied-ids")
+      .then(({ data }) => setAppliedIds(data))
+      .catch(() => { });
+
+    // Applications load karo
+    API.get("/student/applications")
+      .then(({ data }) => setApplications(data))
+      .catch(() => { });
+
+  }, [token]);
 
   function showToast(msg) {
     setToast(msg);
@@ -65,28 +74,18 @@ export default function StudentDashboard() {
   }
 
   function handleLogout() {
-    localStorage.removeItem("current_student");
-    navigate("/student/login");
+    logout();
+    navigate("/login");
   }
 
-  function applyJob(job) {
-    if (!student) return;
-    const all = JSON.parse(localStorage.getItem("student_applications") || "[]");
-    if (all.find((a) => a.studentId === student.id && a.jobId === job.id)) {
-      showToast("Already applied!");
-      return;
+  async function applyJob(job) {
+    try {
+      await API.post(`/jobs/${job._id}/apply`);
+      setAppliedIds((prev) => [...prev, job._id]);
+      showToast(`Application submitted for ${job.company}!`);
+    } catch (err) {
+      showToast(err.response?.data?.msg || "Apply failed.");
     }
-    const newApp = {
-      id: Date.now(), studentId: student.id,
-      jobId: job.id, company: job.company,
-      role: job.role, package: job.package,
-      appliedOn: new Date().toLocaleDateString(),
-      status: "pending",
-    };
-    const updated = [...all, newApp];
-    localStorage.setItem("student_applications", JSON.stringify(updated));
-    setApplications(updated.filter((a) => a.studentId === student.id));
-    showToast(`Application submitted for ${job.company}!`);
   }
 
   function handleResumeUpload(e) {
@@ -99,7 +98,6 @@ export default function StudentDashboard() {
     showToast("Resume updated successfully!");
   }
 
-  const appliedIds = applications.map((a) => a.jobId);
   const cgpa = parseFloat(student?.cgpa) || 0;
   const eligible = cgpa >= 7 && student?.resume && student?.technical;
 
@@ -200,7 +198,7 @@ export default function StudentDashboard() {
               <p>Here's your placement activity summary.</p>
             </div>
             <div className="stats-row">
-              <StatCard icon="⬡" color="blue" number={JOBS.length} label="Jobs Available" />
+              <StatCard icon="⬡" color="blue" number={jobs.length} label="Jobs Available" />
               <StatCard icon="✈" color="green" number={applications.length} label="Applied" />
               <StatCard icon="◷" color="amber" number={3} label="Drives This Month" />
               <StatCard icon="★" color="purple" number={student.cgpa || "—"} label="Your CGPA" />
@@ -320,10 +318,10 @@ export default function StudentDashboard() {
               <p>Browse open positions and apply with one click.</p>
             </div>
             <div className="job-grid">
-              {JOBS.map((job) => {
-                const applied = appliedIds.includes(job.id);
+              {jobs.map((job) => {
+                const applied = appliedIds.includes(job._id);
                 return (
-                  <div key={job.id} className="job-card">
+                  <div key={job._id} className="job-card">
                     <div className="job-company">{job.company}</div>
                     <div className="job-role">{job.role}</div>
                     <div className="job-meta">
@@ -367,11 +365,11 @@ export default function StudentDashboard() {
                     <tr><td colSpan={5} className="empty-cell">No applications yet. Apply for jobs first!</td></tr>
                   ) : (
                     applications.map((a) => (
-                      <tr key={a.id}>
-                        <td className="td-bold">{a.company}</td>
-                        <td>{a.role}</td>
-                        <td>{a.appliedOn}</td>
-                        <td>{a.package}</td>
+                      <tr key={a._id}>
+                        <td className="td-bold">{a.jobId?.company || "—"}</td>
+                        <td>{a.jobId?.role || "—"}</td>
+                        <td>{new Date(a.createdAt).toLocaleDateString()}</td>
+                        <td>{a.jobId?.package || "—"}</td>
                         <td><StatusBadge status={a.status} /></td>
                       </tr>
                     ))

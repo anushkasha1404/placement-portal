@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import API from "../services/api";
 import "../styles/RecruiterLoginRegister.css";
 
 export default function RecruiterRegister() {
@@ -17,30 +18,23 @@ export default function RecruiterRegister() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setAlert({ msg: "", type: "" });
 
-    const recruiters = JSON.parse(localStorage.getItem("recruiters_db") || "[]");
-
-    if (recruiters.find((r) => r.email === form.email)) {
-      setAlert({ msg: "Email already registered. Please login.", type: "error" });
+    try {
+      const { data } = await API.post("/auth/recruiter/register", form);
+      setAlert({ msg: data.msg, type: "success" });
+      setTimeout(() => navigate("/recruiter-login"), 1500);
+    } catch (err) {
+      setAlert({
+        msg: err.response?.data?.msg || "Registration failed.",
+        type: "error",
+      });
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const newRecruiter = {
-      id: Date.now(),
-      ...form,
-      registeredAt: new Date().toLocaleDateString(),
-    };
-
-    recruiters.push(newRecruiter);
-    localStorage.setItem("recruiters_db", JSON.stringify(recruiters));
-
-    setAlert({ msg: "Company registered successfully! Redirecting to login...", type: "success" });
-    setLoading(false);
-    setTimeout(() => navigate("/recruiter-login"), 1500);
   };
 
   return (
@@ -51,6 +45,7 @@ export default function RecruiterRegister() {
             <span className="logo-icon">🏢</span>
           </div>
           <h1>Recruiter Portal</h1>
+          <p>SKIT Placement Management System</p>
         </div>
 
         <div className="auth-tabs">

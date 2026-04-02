@@ -16,24 +16,25 @@ export default function RecruiterLogin() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setAlert({ msg: "", type: "" });
 
-    try {
-      const { data } = await API.post("/auth/recruiter/login", form); // backend call
-      loginRecruiter(data.token, data.recruiter); // save token & recruiter info
-      navigate("/recruiter/dashboard");
-    } catch (err) {
-      setAlert({
-        msg: err.response?.data?.msg || "Login failed",
-        type: "error",
-      });
-    }
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setLoading(true);
+  setAlert({ msg: "", type: "" });
 
+  try {
+    const { data } = await API.post("/auth/recruiter/login", form);
+    loginRecruiter(data.token, data.recruiter);
+    navigate("/recruiter/dashboard");
+  } catch (err) {
+    setAlert({
+      msg: err.response?.data?.msg || "Login failed.",
+      type: "error",
+    });
+  } finally {
     setLoading(false);
-  };
+  }
+};
 
   return (
     <div className="auth-wrap">

@@ -2,8 +2,8 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
-require('dotenv').config();
-
+const dotenv = require('dotenv');
+dotenv.config({ path: __dirname + '/.env' });
 const app = express();
 
 app.use(cors());
@@ -19,6 +19,7 @@ app.use('/api/admin',          require('./routes/admin'));
 app.use('/api/feedback',       require('./routes/feedback'));
 
 app.get('/', (req, res) => res.json({ msg: 'Placement Portal API running' }));
+app.get('/', (req, res) => res.json({ msg: 'Server running!' }));
 
 mongoose
   .connect(process.env.MONGO_URI)
