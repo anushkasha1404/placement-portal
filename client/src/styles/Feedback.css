@@ -1,0 +1,141 @@
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+
+.fb-page { min-height: 100vh; background: #f3f6fd; }
+
+.fb-navbar {
+  background: #fff; padding: 16px 0;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  position: sticky; top: 0; z-index: 100;
+}
+
+.fb-nav-inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 40px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+.fb-back { text-decoration: none; color: #1f4fbf; font-weight: 600; font-size: 14px; }
+.fb-nav-title { font-size: 16px; font-weight: 700; color: #0d1b3e; }
+
+.fb-hero {
+  background: linear-gradient(135deg, #1f4fbf, #0d2d7a);
+  color: #fff; text-align: center; padding: 60px 40px;
+}
+
+.fb-hero h1 { font-size: 38px; font-weight: 800; margin-bottom: 10px; }
+.fb-hero p  { font-size: 16px; opacity: 0.85; }
+
+.fb-layout {
+  max-width: 1200px; margin: 0 auto;
+  padding: 40px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+}
+
+@media (max-width: 900px) {
+  .fb-layout { grid-template-columns: 1fr; }
+}
+
+/* Form box */
+.fb-form-box {
+  background: #fff; border-radius: 16px; padding: 32px;
+  box-shadow: 0 4px 20px rgba(31,79,191,0.08);
+  border: 1px solid #e0e8f7;
+}
+
+.fb-form-box h3 { font-size: 18px; color: #0d1b3e; margin-bottom: 22px; }
+
+.fb-alert {
+  padding: 10px 14px; border-radius: 8px; font-size: 14px;
+  font-weight: 500; margin-bottom: 16px;
+}
+
+.fb-alert-success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+.fb-alert-error   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+.fb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.fb-group { margin-bottom: 14px; }
+
+.fb-group label {
+  display: block; font-size: 13px; font-weight: 500;
+  color: #5a6a8a; margin-bottom: 5px;
+}
+
+.req { color: #dc2626; margin-left: 2px; }
+
+.fb-group input,
+.fb-group select,
+.fb-group textarea {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid #e0e8f7; border-radius: 8px;
+  font-size: 14px; color: #0d1b3e; background: #fff;
+  font-family: inherit; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.fb-group input:focus,
+.fb-group select:focus,
+.fb-group textarea:focus {
+  border-color: #1f4fbf;
+  box-shadow: 0 0 0 3px rgba(31,79,191,0.1);
+}
+
+.fb-group textarea { resize: vertical; min-height: 120px; }
+
+.fb-submit {
+  width: 100%; padding: 13px;
+  background: linear-gradient(135deg, #8ec5ff, #1f4fbf);
+  color: #fff; border: none; border-radius: 10px;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  font-family: inherit; transition: opacity 0.2s, transform 0.15s;
+  margin-top: 4px;
+}
+
+.fb-submit:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+.fb-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+
+/* List box */
+.fb-list-box {
+  background: #fff; border-radius: 16px; padding: 32px;
+  box-shadow: 0 4px 20px rgba(31,79,191,0.08);
+  border: 1px solid #e0e8f7;
+  max-height: 680px; overflow-y: auto;
+}
+
+.fb-list-box h3 { font-size: 18px; color: #0d1b3e; margin-bottom: 22px; }
+
+.fb-empty { text-align: center; color: #8fa3bf; padding: 40px 0; }
+
+.fb-list { display: flex; flex-direction: column; gap: 16px; }
+
+.fb-item {
+  padding: 16px; border-radius: 10px;
+  background: #f3f6fd; border: 1px solid #e0e8f7;
+  transition: transform 0.2s;
+}
+
+.fb-item:hover { transform: translateY(-2px); }
+
+.fb-item-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+}
+
+.fb-item-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #8ec5ff, #1f4fbf);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; font-size: 14px; flex-shrink: 0;
+}
+
+.fb-item-name  { font-size: 14px; font-weight: 600; color: #0d1b3e; }
+.fb-item-role  { font-size: 11px; color: #8fa3bf; text-transform: capitalize; }
+.fb-item-stars { margin-left: auto; color: #f59e0b; font-size: 14px; letter-spacing: 2px; }
+.fb-item-msg   { font-size: 13px; color: #374151; line-height: 1.5; font-style: italic; margin-bottom: 8px; }
+.fb-item-date  { font-size: 11px; color: #8fa3bf; }
+
+.fb-footer {
+  text-align: center; padding: 24px;
+  color: #94a3b8; font-size: 13px;
+  border-top: 1px solid #e0e8f7;
+}
+
+.fb-footer a { color: #1f4fbf; text-decoration: none; }

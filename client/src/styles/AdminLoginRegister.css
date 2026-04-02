@@ -1,0 +1,86 @@
+:root {
+  --adm-1: #4f46e5;
+  --adm-2: #a5b4fc;
+  --adm-grad: linear-gradient(135deg, #a5b4fc, #4f46e5);
+  --adm-surface: #f5f3ff;
+  --adm-white: #ffffff;
+  --adm-text-primary: #1e1b4b;
+  --adm-text-secondary: #4338ca;
+  --adm-text-muted: #818cf8;
+  --adm-border: #e0e7ff;
+  --adm-danger: #dc2626;
+  --adm-success: #16a34a;
+  --adm-radius-lg: 18px;
+  --adm-shadow-md: 0 8px 32px rgba(79, 70, 229, 0.14);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+.auth-wrap {
+  min-height: 100vh; display: flex;
+  align-items: center; justify-content: center;
+  background: var(--adm-surface); padding: 24px 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.auth-card {
+  background: var(--adm-white); border-radius: var(--adm-radius-lg);
+  box-shadow: var(--adm-shadow-md); width: 100%; max-width: 420px; overflow: hidden;
+}
+
+.auth-header {
+  background: var(--adm-grad); padding: 36px 40px 28px; text-align: center;
+}
+
+.logo-ring {
+  width: 64px; height: 64px;
+  background: rgba(255,255,255,0.2); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px; border: 2px solid rgba(255,255,255,0.35);
+}
+
+.logo-icon { font-size: 28px; line-height: 1; }
+
+.auth-header h1 {
+  font-size: 1.6rem; font-weight: 800; color: #fff;
+  margin-bottom: 4px; letter-spacing: -0.02em;
+}
+
+.auth-header p { color: rgba(255,255,255,0.8); font-size: 0.88rem; }
+
+.auth-body { padding: 28px 36px 36px; }
+
+.alert { padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; font-weight: 500; }
+.alert-error   { background: #fef2f2; color: var(--adm-danger); border: 1px solid #fecaca; }
+.alert-success { background: #f0fdf4; color: var(--adm-success); border: 1px solid #bbf7d0; }
+
+.form-group { margin-bottom: 14px; }
+
+.form-group label {
+  display: block; font-size: 0.82rem; font-weight: 500;
+  color: var(--adm-text-secondary); margin-bottom: 5px;
+}
+
+.form-group input {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid var(--adm-border); border-radius: 8px;
+  font-size: 0.9rem; color: var(--adm-text-primary);
+  background: #fff; font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+}
+
+.form-group input:focus {
+  border-color: var(--adm-1);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.btn-primary {
+  width: 100%; padding: 12px;
+  background: var(--adm-grad); color: #fff; border: none;
+  border-radius: 8px; font-size: 0.95rem; font-weight: 600;
+  font-family: inherit; cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s; margin-top: 6px;
+}
+
+.btn-primary:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
