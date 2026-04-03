@@ -4,10 +4,12 @@ import { useAuth } from '../../context/AuthContext';
 const NAV = [
   { key: 'dashboard',    icon: '▦',  label: 'Dashboard' },
   { key: 'students',     icon: '🎓', label: 'Students' },
+  { key: 'recruiters',   icon: '🏢', label: 'Recruiters' }, 
   { key: 'companies',    icon: '🏢', label: 'Companies' },
   { key: 'jobs',         icon: '📢', label: 'Job Postings' },
   { key: 'applications', icon: '📋', label: 'Applications' },
   { key: 'results',      icon: '🏆', label: 'Results' },
+  { key: 'messages',     icon: '💬', label: 'Messages' },
   { key: 'announcements',icon: '📣', label: 'Announcements' },
 ];
 

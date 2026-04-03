@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import "../styles/StudentDashboard.css";
+import StudentMessages from '../components/student/Messages';
 
 
 const DRIVES = [
@@ -109,6 +110,7 @@ export default function StudentDashboard() {
   const navMain = [
     { id: "overview", icon: "◉", label: "Overview" },
     { id: "profile", icon: "◎", label: "My Profile" },
+    { id: 'messages', icon: '💬', label: 'Messages' },
     { id: "eligibility", icon: "✓", label: "Eligibility" },
   ];
   const navJobs = [
@@ -407,27 +409,7 @@ export default function StudentDashboard() {
         )}
 
         {/* ── MESSAGES ── */}
-        {activeTab === "messages" && (
-          <div>
-            <div className="page-header">
-              <h2>T&P Cell Messages</h2>
-              <p>Official announcements from the Training & Placement cell.</p>
-            </div>
-            <div className="card">
-              <ul className="msg-list">
-                {MESSAGES.map((m, i) => (
-                  <li key={i} className="msg-item">
-                    <span className={`msg-dot dot-${m.color}`} />
-                    <div>
-                      <div className="msg-text">{m.text}</div>
-                      <div className="msg-time">{m.time}</div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
+        {activeTab === "messages" && <StudentMessages />}
 
         {/* ── RESUME ── */}
         {activeTab === "resume" && (

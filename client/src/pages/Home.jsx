@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import API from '../services/api';  
 import '../styles/Home.css';
 import logo       from '../assets/placeSys-Logo.png';
 import studentImg from '../assets/student.jpeg';
@@ -17,11 +18,10 @@ const Home = () => {
   const tickerRef = useRef(null);
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/feedback')
-      .then((r) => r.json())
-      .then((data) => setFeedbacks(Array.isArray(data) ? data : []))
-      .catch(() => setFeedbacks([]));
-  }, []);
+  API.get('/feedback')
+    .then((r) => setFeedbacks(Array.isArray(r.data) ? r.data : []))
+    .catch(() => setFeedbacks([]));
+}, []);
 
   const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
 

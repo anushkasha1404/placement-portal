@@ -16,8 +16,10 @@ export const getStudents      = ()            => ADMIN_API.get('/students');
 export const deleteStudent    = (id)          => ADMIN_API.delete(`/students/${id}`);
 export const updateStudentStatus = (id, status) => ADMIN_API.patch(`/students/${id}/status`, { status });
 
-export const getRecruiters    = ()            => ADMIN_API.get('/recruiters');
-export const deleteRecruiter  = (id)          => ADMIN_API.delete(`/recruiters/${id}`);
+
+export const getRecruiters   = ()   => ADMIN_API.get('/recruiters');
+export const deleteRecruiter = (id) => ADMIN_API.delete(`/recruiters/${id}`);
+
 
 export const getCompanies     = ()            => ADMIN_API.get('/companies');
 export const createCompany    = (data)        => ADMIN_API.post('/companies', data);
@@ -29,5 +31,10 @@ export const deleteAdminJob   = (id)          => ADMIN_API.delete(`/jobs/${id}`)
 
 export const getApplications  = ()            => ADMIN_API.get('/applications');
 export const updateAppStatus  = (id, status)  => ADMIN_API.put(`/applications/${id}`, { status });
+
+
+export const sendMessage     = (data) => ADMIN_API.post('/messages', data);
+export const getAdminMessages= ()     => ADMIN_API.get('/messages/admin');
+export const deleteMessage   = (id)   => ADMIN_API.delete(`/messages/${id}`);
 
 export const getResults       = ()            => ADMIN_API.get('/results');

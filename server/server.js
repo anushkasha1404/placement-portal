@@ -17,6 +17,7 @@ app.use('/api/recruiter',      require('./routes/recruiter'));
 app.use('/api/jobs',           require('./routes/jobs'));
 app.use('/api/admin',          require('./routes/admin'));   
 app.use('/api/feedback',       require('./routes/feedback'));
+app.use('/api/messages',       require('./routes/message'));
 
 app.get('/', (req, res) => res.json({ msg: 'Placement Portal API running' }));
 app.get('/', (req, res) => res.json({ msg: 'Server running!' }));

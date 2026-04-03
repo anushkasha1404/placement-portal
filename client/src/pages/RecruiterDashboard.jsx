@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import "../styles/RecruiterDashboard.css";
+import RecruiterMessages from '../components/recruiter/Messages';
 // Mock student data (later comes from backend API)
 const MOCK_STUDENTS = [
   { id: 7,  name: "Anushka Sharma",   roll: "24ESKCA028", dept: "CSE-AI", cgpa: "8.5" },
@@ -149,6 +150,7 @@ async function updateStatus(appId, status) {
   const navMain = [
     { id: "overview", icon: "◉", label: "Overview" },
     { id: "profile",  icon: "◎", label: "Company Profile" },
+    { id: 'messages', icon: '💬', label: 'Messages' },
   ];
   const navJobs = [
     { id: "postJob", icon: "+", label: "Post a Job" },
@@ -269,6 +271,8 @@ async function updateStatus(appId, status) {
             </div>
           </div>
         )}
+
+        {activeTab === "messages" && <RecruiterMessages />}
 
         {/* ── COMPANY PROFILE ── */}
         {activeTab === "profile" && (
